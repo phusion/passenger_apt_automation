@@ -134,8 +134,8 @@ if ! ls /output/*enterprise* >/dev/null 2>/dev/null; then
 else
 	run setuser app cp "/system/internal/test/misc/config-enterprise$CONFIG_SUFFIX.json" test/config.json
 fi
-find . /var/{log,lib}/nginx -print0 -type d | xargs -0 --no-run-if-empty chmod o+rwx
-find . /var/{log,lib}/nginx -print0 -type f | xargs -0 --no-run-if-empty chmod o+rw
+find . /var/lib/nginx -print0 -type d | xargs -0 --no-run-if-empty chmod o+rwx
+find . /var/lib/nginx -print0 -type f | xargs -0 --no-run-if-empty chmod o+rw
 
 if $DEBUG_CONSOLE; then
 	echo
@@ -154,10 +154,12 @@ run env BUNDLE_GEMFILE=/paa/Gemfile bundle exec \
 	rspec -f d -c --tty /system/internal/test/system_web_server_test.rb
 # The Nginx instance launched by system_web_server_test.rb may have created subdirectories
 # in /var/lib/nginx. We relax their permissions here because subsequent tests run Nginx
-# as the 'app' user.
-echo "+ Relaxing permissions in /var/lib/nginx"
-find . /var/lib/nginx -print0 -type d | xargs -0 --no-run-if-empty chmod o+rwx
-find . /var/lib/nginx -print0 -type f | xargs -0 --no-run-if-empty chmod o+rw
+# as the 'app' user. /var/log/nginx is only relaxed now: Passenger refuses to write
+# its log file as root in a directory that others can modify, which would make
+# the Nginx run as root in system_web_server_test.rb fail.
+echo "+ Relaxing permissions in /var/lib/nginx and /var/log/nginx"
+find . /var/{log,lib}/nginx -print0 -type d | xargs -0 --no-run-if-empty chmod o+rwx
+find . /var/{log,lib}/nginx -print0 -type f | xargs -0 --no-run-if-empty chmod o+rw
 
 run passenger-config validate-install --auto --validate-apache2
 run setuser app bundle exec rake "-j$COMPILE_CONCURRENCY" \
