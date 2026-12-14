@@ -82,5 +82,15 @@ cd ..
 echo "+ Normalizing timestamps"
 find "$PASSENGER_PACKAGE_NAME-$PASSENGER_VERSION" -print0 | xargs -0 touch -d '2013-10-27 00:00:00 UTC'
 echo "+ Creating final orig tarball"
-tar -c "$PASSENGER_PACKAGE_NAME-$PASSENGER_VERSION" | gzip --no-name --best > "$1"
+# Every distribution's source package references the same orig tarball file in
+# the APT repository pool, so the tarball must be byte-for-byte reproducible.
+# Without --sort, tar stores entries in filesystem directory order, which
+# differs from machine to machine. Fixing the owner keeps the build user out of
+# the result.
+(
+	set -o pipefail
+	tar --sort=name --owner=0 --group=0 --numeric-owner \
+		-c "$PASSENGER_PACKAGE_NAME-$PASSENGER_VERSION" \
+		| gzip --no-name --best > "$1"
+)
 run rm -rf ~/pkg
