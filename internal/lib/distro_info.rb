@@ -48,11 +48,11 @@ def debian_gte(codename, compare)
 end
 
 def is_ubuntu(codename)
-  UBUNTU_DISTRIBUTIONS.keys.include?  codename
+  UBUNTU_DISTRIBUTIONS.keys.include? codename
 end
 
 def is_debian(codename)
-  DEBIAN_DISTRIBUTIONS.keys.include?  codename
+  DEBIAN_DISTRIBUTIONS.keys.include? codename
 end
 
 def generic_gte(hash, codename, compare)
